@@ -41,7 +41,7 @@
 </style>
 </head>
 <body>
-  <div id="codigoBanner" style="display:none;font-size:1.4em;font-weight:700;margin:0 0 12px;line-height:1.3;word-break:break-word;">Código: <span id="codigoText"></span></div>
+  <div id="codigoBanner" style="display:none;font-size:1.9em;font-weight:700;margin:0 0 12px;line-height:1.3;word-break:break-word;">Código: <span id="codigoText"></span></div>
   <h1>Editor de preguntas</h1>
   <small>Las preguntas se sincronizan en JSONBin y aparecerán automáticamente en el navegador de quien tenga abierto <code>Ver evaluación.html</code>.</small>
 
@@ -601,15 +601,17 @@
     document.getElementById('codigoText').textContent = t;
     b.style.display = t ? '' : 'none';
   }
-  // Refresca solo el código cada 10 s (mientras la pestaña está visible)
-  setInterval(async ()=>{
-    if (document.hidden) return;
+  // Refresca solo el código cada 3 s y al volver a la pestaña, sin recargar el editor
+  async function refreshCodigo(){
     const id=$bin.value.trim(), k=$key.value.trim(); if(!id||!k) return;
     try {
       const r = await fetch(`https://api.jsonbin.io/v3/b/${id}/latest`, { headers:{ 'X-Master-Key': k }, cache:'no-store' });
       if (!r.ok) return; const d = await r.json(); const rec = d.record || d; if (rec) showCodigo(rec.codigo);
     } catch(_){}
-  }, 10000);
+  }
+  setInterval(()=>{ if (!document.hidden) refreshCodigo(); }, 3000);
+  document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) refreshCodigo(); });
+  window.addEventListener('focus', refreshCodigo);
 
   async function saveToBin(){
     const c=creds(); if(!c) return;
