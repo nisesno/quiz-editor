@@ -324,7 +324,7 @@
     if (a==='qlabel') enunQuestions[i].label = e.target.value;
     else if (a==='qtext') enunQuestions[i].text = e.target.value;
     else if (a==='qpts') enunQuestions[i].points = parseFloat(e.target.value) || 0;
-    else if (a==='qanswer'){ enunQuestions[i].answer = e.target.value; saveEnunLocal(); scheduleAnswerSave(i); return; }
+    else if (a==='qanswer') enunQuestions[i].answer = e.target.value;
     else if (a==='qattach'){ handleQAttach(i, e.target.value); return; }
     else return;
     saveEnunLocal();
@@ -591,38 +591,6 @@
         toast(examType==='enunciado' ? 'Cargado (enunciado)' : 'Bin vacío');
       }
     } catch(e){ toast('Error: '+e.message); }
-  }
-
-  // Guarda automáticamente SOLO la respuesta de una pregunta de desarrollo (1 s después de dejar de escribir).
-  // Lee el bin actual y cambia únicamente ese campo, para no pisar otros cambios sin guardar.
-  const _answerTimers = {};
-  function scheduleAnswerSave(i){
-    clearTimeout(_answerTimers[i]);
-    _answerTimers[i] = setTimeout(()=>saveAnswerOnly(i), 1000);
-  }
-  async function saveAnswerOnly(i){
-    const c=creds(); if(!c) return;
-    const q = enunQuestions[i]; if (!q) return;
-    try{
-      const g = await fetch(`https://api.jsonbin.io/v3/b/${c.id}/latest`, { headers:{ 'X-Master-Key': c.k }, cache:'no-store' });
-      if(!g.ok) throw new Error('HTTP '+g.status);
-      const d = await g.json(); const rec = d.record || d;
-      const list = Array.isArray(rec.enunciadoQuestions) ? rec.enunciadoQuestions : [];
-      let target = list.find(x => x && x.text === q.text);
-      if (!target){
-        // Posición entre las preguntas con texto (las vacías no se guardan)
-        const pos = enunQuestions.slice(0, i).filter(x => (x.text||'').trim()).length;
-        target = list[pos];
-      }
-      if (!target){ toast('Guarda primero la pregunta con "Guardar"'); return; }
-      const ans = q.answer || '';
-      if (ans.trim()) target.answer = ans; else delete target.answer;
-      const r = await fetch(`https://api.jsonbin.io/v3/b/${c.id}`, {
-        method:'PUT', headers:{ 'X-Master-Key': c.k, 'Content-Type':'application/json' }, body: JSON.stringify(rec)
-      });
-      if(!r.ok) throw new Error('HTTP '+r.status);
-      toast('Respuesta guardada');
-    } catch(e){ toast('Error al guardar la respuesta: '+e.message); }
   }
 
   async function saveToBin(){
