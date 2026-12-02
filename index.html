@@ -310,6 +310,8 @@
           Puntuación:
           <input type="number" min="0" step="0.5" value="${q.points!=null?q.points:1}" data-eact="qpts" data-i="${i}" style="width:90px;">
         </label>
+        <label style="display:block;font-size:.78em;color:#555;margin:10px 0 3px;text-transform:uppercase;letter-spacing:.5px;">Respuesta (opcional, aparece escrita en el campo de respuesta)</label>
+        <textarea placeholder="Texto que se mostrará ya escrito en la caja de respuesta de esta pregunta" data-eact="qanswer" data-i="${i}" style="min-height:90px;">${escapeHtml(q.answer||'')}</textarea>
         <label style="display:block;font-size:.78em;color:#555;margin:10px 0 3px;text-transform:uppercase;letter-spacing:.5px;">Adjuntos de esta pregunta (JSON, opcional)</label>
         <textarea placeholder='[{"type":"pdf","name":"Tema.pdf"}, {"type":"zip","name":"Recursos"}]' data-eact="qattach" data-i="${i}" style="min-height:70px;font-size:.82em;font-family:ui-monospace,'SF Mono',Menlo,monospace;">${escapeHtml(q.attachments&&q.attachments.length?JSON.stringify(q.attachments):'')}</textarea>
         <div class="enun-attach-status" data-i="${i}" style="font-size:.74em;color:#666;min-height:1em;"></div>
@@ -322,6 +324,7 @@
     if (a==='qlabel') enunQuestions[i].label = e.target.value;
     else if (a==='qtext') enunQuestions[i].text = e.target.value;
     else if (a==='qpts') enunQuestions[i].points = parseFloat(e.target.value) || 0;
+    else if (a==='qanswer') enunQuestions[i].answer = e.target.value;
     else if (a==='qattach'){ handleQAttach(i, e.target.value); return; }
     else return;
     saveEnunLocal();
@@ -387,6 +390,7 @@
           text: String(q.text || q.enunciado || ''),
           points: (typeof q.points === 'number') ? q.points : (parseFloat(q.points) || 1)
         };
+        if (typeof q.answer === 'string' && q.answer.trim()) obj.answer = q.answer;
         if (Array.isArray(q.attachments) && q.attachments.length){
           obj.attachments = q.attachments.filter(x => x && typeof x === 'object');
         }
@@ -551,7 +555,7 @@
       if (rec.examType==='enunciado' || rec.examType==='tipo_test' || rec.examType==='mixto') setExamType(rec.examType);
       if (rec.enunPosition==='start' || rec.enunPosition==='end') setEnunPosition(rec.enunPosition);
       if (Array.isArray(rec.enunciadoQuestions) && rec.enunciadoQuestions.length){
-        enunQuestions = rec.enunciadoQuestions.map(q=>({label:q.label||'', text:q.text||'', points:(typeof q.points==='number'?q.points:1), attachments:(Array.isArray(q.attachments)?q.attachments.filter(x=>x&&typeof x==='object'):[])}));
+        enunQuestions = rec.enunciadoQuestions.map(q=>({label:q.label||'', text:q.text||'', points:(typeof q.points==='number'?q.points:1), answer:(typeof q.answer==='string'?q.answer:''), attachments:(Array.isArray(q.attachments)?q.attachments.filter(x=>x&&typeof x==='object'):[])}));
         saveEnunLocal(); renderEnunQuestions();
         if (enunInputMode === 'json') refreshEnunJsonFromVisual();
       } else if (typeof rec.enunciado === 'string' && rec.enunciado.trim()){
@@ -595,6 +599,7 @@
     const cleanedEnunQs = enunQuestions
       .map(q=>{
         const obj = {label:(q.label||'').trim(), text:q.text||'', points:(typeof q.points==='number'?q.points:parseFloat(q.points)||0)};
+        if (typeof q.answer === 'string' && q.answer.trim()) obj.answer = q.answer;
         if (Array.isArray(q.attachments) && q.attachments.length){
           obj.attachments = q.attachments.filter(x => x && typeof x === 'object');
         }
