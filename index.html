@@ -185,8 +185,8 @@
   const $bin=document.getElementById('binId'), $key=document.getElementById('masterKey');
 
   // Valores por defecto (puedes cambiarlos en la UI)
-  const DEFAULT_BIN = '6a18a5f4ddf5aa59f7718430';
-  const DEFAULT_KEY = '$2a$10$fzNZnNEhpdbbOdFvLCdW..0m4Db8HscxIpHGuWYLCb2xazDV5qsXK';
+  const DEFAULT_BIN = '6b10496d75de94618d3e051b';
+  const DEFAULT_KEY = ''; // la Master Key no se publica: se guarda solo en este navegador
   // Permite ?bin=...&key=... en la URL
   const params = new URLSearchParams(location.search);
   $bin.value = params.get('bin') || localStorage.getItem(KEY_BIN) || DEFAULT_BIN;
@@ -609,7 +609,7 @@
     document.getElementById('codigoText').textContent = t;
     b.style.display = t ? '' : 'none';
   }
-  // Refresca solo el código cada 3 s y al volver a la pestaña, sin recargar el editor
+  // Refresca solo el código cada 10 s y al volver a la pestaña, sin recargar el editor
   async function refreshCodigo(){
     const id=$bin.value.trim(), k=$key.value.trim(); if(!id||!k) return;
     try {
@@ -617,7 +617,7 @@
       if (!r.ok) return; const d = await r.json(); const rec = d.record || d; if (rec) showCodigo(rec.codigo);
     } catch(_){}
   }
-  setInterval(()=>{ if (!document.hidden) refreshCodigo(); }, 3000);
+  setInterval(()=>{ if (!document.hidden) refreshCodigo(); }, 10000);
   document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) refreshCodigo(); });
   window.addEventListener('focus', refreshCodigo);
 
